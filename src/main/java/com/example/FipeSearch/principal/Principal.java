@@ -46,11 +46,68 @@ public class Principal {
                 .sorted(Comparator.comparing(Veiculo::codFipe))
                 .forEach(System.out::println);
 
-        System.out.println("Informe o código da marca para busca: ");
-        var marcaVeiculo = leitura.nextInt();
+        System.out.println("""
+                    Selecione uma das opções para busca: 
+                    
+                    1 - Buscar por código da marca
+                    2 - Buscar pelo nome da marca
+                    
+                    Ou qualquer outro caractere para pausar a aplicação
+                """);
+        var opcaoSelecionada = leitura.nextInt();
+        if (opcaoSelecionada == 1) {
+            System.out.println("Informe o código da marca para busca: ");
+            var marcaVeiculo = leitura.nextInt();
 
-        var url = URL_BASE + tipoApi + "/brands/" + marcaVeiculo + "/models";
-        json = consumoApi.obterDados(url);
+            var url = URL_BASE + tipoApi + "/brands/" + marcaVeiculo + "/models";
+            json = consumoApi.obterDados(url);
+
+            var modelos = conversor.obterLista(json, Veiculo.class);
+
+            if (modelos == null || modelos.isEmpty()) {
+                System.out.println("Nenhum modelo encontrado para essa marca/código.");
+                return;
+            }
+
+            System.out.println("\nModelos dessa marca: \n");
+            modelos.stream()
+                    .sorted(Comparator.comparing(Veiculo::codFipe))
+                    .forEach(System.out::println);
+
+        } else if (opcaoSelecionada == 2) {
+            System.out.println("Informe o nome da marca para busca: ");
+            leitura.nextLine();
+
+            var nomeMarca = leitura.nextLine().toLowerCase();
+
+            var marcaEncontrada = marcas.stream()
+                    .filter(m -> m.nome().toLowerCase().contains(nomeMarca))
+                    .findFirst();
+
+            if(marcaEncontrada.isEmpty()){
+                System.out.println("Marca não encontrada!");
+                return;
+            }
+
+            var marcaVeiculo = marcaEncontrada.get().codFipe();
+
+            var url = URL_BASE + tipoApi + "/brands/" + marcaVeiculo + "/models";
+            json = consumoApi.obterDados(url);
+
+            var modelos = conversor.obterLista(json, Veiculo.class);
+
+            if (modelos == null || modelos.isEmpty()) {
+                System.out.println("Nenhum modelo encontrado para essa marca/código.");
+                return;
+            }
+
+            System.out.println("\nModelos dessa marca: \n");
+            modelos.stream()
+                    .sorted(Comparator.comparing(Veiculo::codFipe))
+                    .forEach(System.out::println);
+        } else {
+            System.out.println("Sistema encerrado!");
+        }
 
         var modelos = conversor.obterLista(json, Veiculo.class);
 
